@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Investment Calculator</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        margin: 0;
+        padding: 40px;
+      }
+
+      .container {
+        max-width: 520px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #2563eb;
+        border: none;
+        color: white;
+        font-size: 17px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      .result {
+        margin-top: 25px;
+        padding: 18px;
+        background: #f9fafb;
+        border-radius: 8px;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .result span {
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>Investment Calculator</h2>
+
+      <label>Monthly Expense Today (₹)</label>
+      <input type="number" id="expense" value="50000" />
+
+      <label>Inflation Rate (%)</label>
+      <input type="number" id="inflation" value="6" />
+
+      <label>Years</label>
+      <input type="number" id="years" value="15" />
+
+      <label>Months</label>
+      <input type="number" id="months" value="0" max="11" />
+
+      <label>Expected Return (%)</label>
+      <input type="number" id="return" value="12" />
+
+      <button onclick="calculate()">Calculate</button>
+
+      <div class="result" id="output"></div>
+    </div>
+
+    <script>
+      function formatINR(num) {
+        return new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 0,
+        }).format(num);
+      }
+
+      function calculate() {
+        let expense = parseFloat(document.getElementById("expense").value);
+        let inflation =
+          parseFloat(document.getElementById("inflation").value) / 100;
+        let years = parseFloat(document.getElementById("years").value);
+        let months = parseFloat(document.getElementById("months").value);
+        let ret = parseFloat(document.getElementById("return").value) / 100;
+
+        let totalYears = years + months / 12;
+
+        let futureMonthly = expense * Math.pow(1 + inflation, totalYears);
+        let futureYearly = futureMonthly * 12;
+
+        let corpus = futureYearly / 0.04;
+
+        let lumpsum = corpus / Math.pow(1 + ret, totalYears);
+
+        let monthlyRate = ret / 12;
+        let totalMonths = years * 12 + months;
+
+        let sip =
+          (corpus * monthlyRate) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+
+        document.getElementById("output").innerHTML = `
+
+Future Monthly Expense: <span>${formatINR(futureMonthly)}</span><br>
+Future Yearly Expense: <span>${formatINR(futureYearly)}</span><br>
+Required Corpus: <span>${formatINR(corpus)}</span><br>
+Lumpsum Investment Today: <span>${formatINR(lumpsum)}</span><br>
+Required Monthly SIP: <span>${formatINR(sip)}</span>
+
+`;
+      }
+    </script>
+  </body>
+</html>
